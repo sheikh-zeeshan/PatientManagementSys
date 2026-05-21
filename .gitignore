@@ -1,0 +1,33 @@
+## .NET / MSBuild
+obj/
+bin/
+*.user
+*.suo
+.vs/
+
+## Rider / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+
+## SQLite database (runtime artifact)
+*.db
+*.db-shm
+*.db-wal
+
+## NuGet
+*.nupkg
+*.nuspec
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Secrets
+appsettings.*.json
+!appsettings.Development.json
