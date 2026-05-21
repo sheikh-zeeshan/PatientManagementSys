@@ -311,3 +311,85 @@ dotnet test                                    # all tests
 dotnet test --filter "FullyQualifiedName~Search"  # filter by name
 dotnet test --logger "console;verbosity=detailed"
 ```
+
+---
+
+## CI / CD — GitHub Actions
+
+File: `.github/workflows/ci.yml`
+
+The pipeline runs automatically on:
+- Every `push` to `feature/**`, `fix/**`, `refactor/**` branches
+- Every **pull request** targeting `main`
+
+### Pipeline steps
+```
+1. Checkout code
+2. Setup .NET 8
+3. dotnet restore
+4. dotnet build --configuration Release --warnaserror   ← warnings = errors
+5. dotnet test  --configuration Release                  ← runs all xUnit tests
+6. Upload test results (.trx) as artifact
+7. Upload coverage report (Cobertura XML) as artifact
+```
+
+### What blocks a merge
+The `main` branch is **protected**. A PR cannot be merged unless:
+1. ✅ CI job `Build & Test (.NET 8)` passes (all tests green, 0 warnings)
+2. ✅ At least **1 CODEOWNER approval** (see Roles section below)
+
+If CI fails the merge button on GitHub is **greyed out** — there is no bypass.
+
+---
+
+## Roles & Review Process
+
+File: `.github/CODEOWNERS`
+
+### Role definitions
+
+| Role | Responsibility | GitHub action |
+|---|---|---|
+| **Developer** | Writes code, creates the PR, pushes to `feature/*` | Opens PR, responds to review comments |
+| **CodeReviewer** | Reviews logic quality, tests, naming, patterns | Approves or requests changes on Application + Infrastructure |
+| **TeamLead** | Signs off on architecture, domain rules, CI/CD, CLAUDE.md | Final approval on all layers; approval unblocks the merge |
+
+### Who reviews what (CODEOWNERS mapping)
+
+| Code path | Required reviewer role |
+|---|---|
+| `src/PatientManagement.Domain/` | **TeamLead** — core contract changes |
+| `src/PatientManagement.Application/` | **TeamLead + CodeReviewer** |
+| `src/PatientManagement.Infrastructure/` | **CodeReviewer** |
+| `src/PatientManagement.API/` | **TeamLead** |
+| `tests/` | **CodeReviewer** — validates test quality |
+| `.github/`, `CLAUDE.md` | **TeamLead** only |
+
+### Adding real team members
+When you add collaborators to the repo, update `.github/CODEOWNERS`:
+```
+# Replace placeholders with real GitHub usernames:
+src/PatientManagement.Domain/      @your-teamlead-username
+src/PatientManagement.Application/ @your-teamlead-username @your-reviewer-username
+src/PatientManagement.Infrastructure/ @your-reviewer-username
+tests/                             @your-reviewer-username
+.github/                           @your-teamlead-username
+```
+
+### PR lifecycle (end-to-end)
+```
+Developer                    GitHub Actions             TeamLead / CodeReviewer
+─────────────────────────────────────────────────────────────────────────────
+1. git push feature/xyz
+2. gh pr create              ← CI triggers automatically
+                             3. dotnet build + test
+                             4. ✅ green / ❌ red posted on PR
+                                                      5. CODEOWNERS auto-assigned
+                                                      6. Review + approve / request changes
+7. Address review comments
+   (new push re-triggers CI)
+                             8. CI re-runs
+                             9. ✅ green
+                                                      10. Final approval
+11. Merge PR to main ✅
+```

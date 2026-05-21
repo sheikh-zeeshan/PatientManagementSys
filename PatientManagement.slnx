@@ -5,4 +5,7 @@
     <Project Path="src/PatientManagement.Domain/PatientManagement.Domain.csproj" />
     <Project Path="src/PatientManagement.Infrastructure/PatientManagement.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PatientManagement.Application.Tests/PatientManagement.Application.Tests.csproj" />
+  </Folder>
 </Solution>

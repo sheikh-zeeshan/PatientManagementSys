@@ -1,0 +1,42 @@
+# CODEOWNERS — auto-assign reviewers when a PR touches these paths
+#
+# Roles in this project:
+#   TeamLead    — approves architecture, domain rules, CI/CD changes
+#   CodeReviewer — approves application logic and infrastructure
+#   Developer   — owns implementation; creates PRs, does not self-approve
+#
+# Replace the placeholder usernames below with real GitHub usernames:
+#   @teamlead-username     → TeamLead
+#   @reviewer-username     → CodeReviewer
+#   @sheikh-zeeshan        → Developer / Repo owner (current)
+#
+# GitHub auto-requests review from the matched owner(s) on every PR.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Default — TeamLead signs off on anything not matched below
+*                                             @sheikh-zeeshan
+
+# ── Domain layer ──────────────────────────────────────────────────────────────
+# Entities and interfaces are the core contract — TeamLead must approve
+src/PatientManagement.Domain/                 @sheikh-zeeshan
+
+# ── Application layer ─────────────────────────────────────────────────────────
+# Business logic (handlers, queries, DTOs) — TeamLead + CodeReviewer
+src/PatientManagement.Application/            @sheikh-zeeshan
+
+# ── Infrastructure layer ──────────────────────────────────────────────────────
+# EF Core, repositories, seeder — CodeReviewer approves
+src/PatientManagement.Infrastructure/         @sheikh-zeeshan
+
+# ── API layer ─────────────────────────────────────────────────────────────────
+# Minimal API endpoints — Developer can review, TeamLead signs off
+src/PatientManagement.API/                    @sheikh-zeeshan
+
+# ── Tests ─────────────────────────────────────────────────────────────────────
+# Tests must be reviewed by CodeReviewer to ensure quality
+tests/                                        @sheikh-zeeshan
+
+# ── CI/CD and repo config ─────────────────────────────────────────────────────
+# Pipeline and GitHub config — TeamLead only
+.github/                                      @sheikh-zeeshan
+CLAUDE.md                                     @sheikh-zeeshan
